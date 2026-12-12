@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { scheduledStartUtcMs } from '@/shared/dates/amsterdamStart'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { isNicknameAllowed, NICKNAME_NOT_ALLOWED } from '../domain/nicknameFilter'
 import { pickSchema } from '../domain/pickSchema'
@@ -57,8 +58,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Game already started' }, { status: 400 })
   }
 
-  const lockTime = new Date(`${game.game_date}T${game.game_time ?? '23:59:00'}`)
-  if (new Date() >= lockTime) {
+  // game_time is Dutch wall-clock time; the server itself runs in UTC
+  const lockTime = scheduledStartUtcMs(`${game.game_date} ${game.game_time ?? '23:59:00'}`)
+  if (Date.now() >= lockTime) {
     return NextResponse.json({ error: 'Picks are locked' }, { status: 400 })
   }
 

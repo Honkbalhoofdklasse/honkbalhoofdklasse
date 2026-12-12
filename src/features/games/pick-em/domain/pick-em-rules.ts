@@ -1,3 +1,4 @@
+import { scheduledStartUtcMs } from '@/shared/dates/amsterdamStart'
 import type { Game } from './types'
 import { LONG_DAY_MONTH, formatGameDate, toLocalNoon } from '@/shared/dates/gameDate'
 
@@ -19,8 +20,8 @@ export function fmtTime(t: string | null) {
 
 export function isLocked(game: Game) {
   if (game.status !== 'scheduled') return true
-  const lock = new Date(`${game.game_date}T${game.game_time ?? '23:59:00'}`)
-  return new Date() >= lock
+  // game_time is Dutch wall-clock time, wherever the visitor is
+  return Date.now() >= scheduledStartUtcMs(`${game.game_date} ${game.game_time ?? '23:59:00'}`)
 }
 
 export function getWinner(game: Game): string | null {
