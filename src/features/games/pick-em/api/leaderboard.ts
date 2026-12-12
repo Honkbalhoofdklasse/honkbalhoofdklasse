@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
+import { isNicknameAllowed } from '../domain/nicknameFilter'
 
 export async function GET(req: NextRequest) {
   const viewerToken = req.nextUrl.searchParams.get('token')
@@ -39,7 +40,9 @@ export async function GET(req: NextRequest) {
     if (winner && winner === pick.picked_team_id) entry.correct++
   }
 
+  // Names that fail the filter (or were stored before it existed) stay off the public list
   const leaderboard = Array.from(userMap.entries())
+    .filter(([, u]) => isNicknameAllowed(u.nickname))
     .map(([token, u]) => ({
       isMe: viewerToken !== null && token === viewerToken,
       nickname: u.nickname,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
+import { isNicknameAllowed, NICKNAME_NOT_ALLOWED } from '../domain/nicknameFilter'
 import { pickSchema } from '../domain/pickSchema'
 
 const invalidRequest = () => NextResponse.json({ error: 'Invalid request' }, { status: 400 })
@@ -35,6 +36,10 @@ export async function POST(req: NextRequest) {
   const parsed = pickSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return invalidRequest()
   const { userToken, nickname, gameId, pickedTeamId } = parsed.data
+
+  if (!isNicknameAllowed(nickname)) {
+    return NextResponse.json({ error: NICKNAME_NOT_ALLOWED }, { status: 400 })
+  }
 
   const { data: game } = await supabaseAdmin
     .from('games')
