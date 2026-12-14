@@ -9,6 +9,7 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [{ hostname: 'res.cloudinary.com' }, { hostname: '*.supabase.co' }],
   },
