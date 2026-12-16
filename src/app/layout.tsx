@@ -6,6 +6,7 @@ import SiteFooter from '@/shared/ui/footer/SiteFooter'
 import SponsorMarquee from '@/shared/ui/footer/SponsorMarquee'
 import NavBar from '@/shared/ui/NavBar'
 import ServiceWorkerRegistrar from '@/shared/ui/ServiceWorkerRegistrar'
+import SiteShell from '@/shared/ui/SiteShell'
 import './globals.css'
 
 const barlowCondensed = Barlow_Condensed({
@@ -136,13 +137,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <LanguageProvider>
-          <NavBar />
-
-          <main className="pt-20">{children}</main>
-
-          <SponsorMarquee />
+          <SiteShell
+            header={<NavBar />}
+            footer={
+              <>
+                <SponsorMarquee />
+                <SiteFooter />
+              </>
+            }
+          >
+            {children}
+          </SiteShell>
         </LanguageProvider>
-        <SiteFooter />
         <Analytics />
         <ServiceWorkerRegistrar />
       </body>
