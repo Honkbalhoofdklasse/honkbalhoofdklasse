@@ -55,7 +55,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
 
 - [ ] **RLS unverified for all tables except franchise_saves**
   Verify: in Supabase dashboard, Authentication > Policies. Tables: predictions, subscribers, push_subscriptions, admin_users, pickem_picks, streams, news_articles.
-  Note: repo is public, anon key is in `public/HonkbalWidget.js:12`. `PredictionWidget` is removed, so the browser no longer writes `predictions`.
+  Note: repo is public. The legacy anon key is in its history and in widgets installed before version 2; `public/HonkbalWidget.js` now reads `/api/widget` without a key. `PredictionWidget` is removed, so the browser no longer writes `predictions`.
   Fix: export policies into `supabase/migrations/` so they are versioned.
 
 - [ ] **Unsubscribe is a state-changing GET, subscribe has no double opt-in**

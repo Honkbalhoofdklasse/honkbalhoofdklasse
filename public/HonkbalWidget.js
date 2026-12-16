@@ -7,9 +7,10 @@
 //  als widget-script → stel widgetfamilie in.
 // ═══════════════════════════════════════════════════════════
 
-// ── Supabase config ────────────────────────────────────────
-const SB_URL = "https://qlowdrzergyuxzkzahqf.supabase.co"
-const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFsb3dkcnplcmd5dXh6a3phaHFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1Mjc4MTMsImV4cCI6MjA5NDEwMzgxM30.vFwmaA19UYhdXvyXaRsJMgTX12X_q2q5DWYkpEHAphE"
+// ── Gegevens ───────────────────────────────────────────────
+const WIDGET_VERSION = 2
+const DATA_URL = "https://honkbalhoofdklasse.com/api/widget"
+const DOWNLOAD_URL = "https://honkbalhoofdklasse.com/HonkbalWidget.js"
 
 // ── Team data ──────────────────────────────────────────────
 const TEAM_COLOR = {
@@ -78,27 +79,11 @@ async function loadAllLogos() {
 }
 
 // ── Data fetching ──────────────────────────────────────────
-async function sbGet(table, qs) {
-  const req = new Request(`${SB_URL}/rest/v1/${table}?${qs}`)
-  req.headers = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
-  return req.loadJSON()
-}
-
-async function fetchStandings() {
-  return sbGet("standings", "season=eq.2026&order=wins.desc,win_pct.desc")
-}
-
-async function fetchRecentGames(n = 3) {
-  return sbGet("games", `status=eq.final&order=game_date.desc&limit=${n}`)
-}
-
-async function fetchUpcoming(n = 3) {
-  const today = new Date().toISOString().split("T")[0]
-  return sbGet("games", `status=eq.scheduled&game_date=gte.${today}&order=game_date.asc,game_time.asc&limit=${n}`)
-}
-
-async function fetchLive() {
-  return sbGet("games", "status=eq.live")
+async function fetchWidgetData() {
+  const req = new Request(DATA_URL)
+  const data = await req.loadJSON()
+  if (req.response.statusCode !== 200) throw new Error("De gegevens zijn even niet beschikbaar")
+  return data
 }
 
 // ── Helpers ────────────────────────────────────────────────
@@ -187,6 +172,17 @@ function addScoreLine(parent, g, fontSize = 10) {
   h.textColor = homeWon ? C.white : C.dim
 
   return row
+}
+
+// Shown when the site offers a newer version of this script
+function addUpdateNotice(widget) {
+  widget.url = DOWNLOAD_URL
+  widget.addSpacer(4)
+  const t = widget.addText("Nieuwe versie van deze widget: tik hier")
+  t.font = Font.boldSystemFont(8)
+  t.textColor = C.accent
+  t.lineLimit = 1
+  t.minimumScaleFactor = 0.6
 }
 
 // ══════════════════════════════════════════════════════════
@@ -315,7 +311,7 @@ async function buildSmall(standings, upcoming, live, logos) {
 // ══════════════════════════════════════════════════════════
 //  MEDIUM WIDGET — top 4 + volgende wedstrijden
 // ══════════════════════════════════════════════════════════
-async function buildMedium(standings, upcoming, recent, live, logos) {
+async function buildMedium(season, standings, upcoming, recent, live, logos) {
   const w = new ListWidget()
   w.backgroundColor = C.bg
   w.setPadding(12, 14, 12, 14)
@@ -339,7 +335,7 @@ async function buildMedium(standings, upcoming, recent, live, logos) {
   const ld = lhdr.addText("● ")
   ld.font = Font.systemFont(7)
   ld.textColor = C.accent
-  const lt = lhdr.addText("STAND 2026")
+  const lt = lhdr.addText(`STAND ${season}`)
   lt.font = Font.boldSystemFont(8)
   lt.textColor = C.muted
   lhdr.addSpacer()
@@ -505,7 +501,7 @@ async function buildMedium(standings, upcoming, recent, live, logos) {
 // ══════════════════════════════════════════════════════════
 //  LARGE WIDGET — volledige stand + uitslagen + next games
 // ══════════════════════════════════════════════════════════
-async function buildLarge(standings, upcoming, recent, live, logos) {
+async function buildLarge(season, standings, upcoming, recent, live, logos) {
   const w = new ListWidget()
   w.backgroundColor = C.bg
   w.setPadding(14, 16, 14, 16)
@@ -537,11 +533,11 @@ async function buildLarge(standings, upcoming, recent, live, logos) {
 
   w.addSpacer(8)
 
-  // ── Stand 2026 ───────────────────────────────────────────
+  // ── Stand ────────────────────────────────────────────────
   const standHdr = w.addStack()
   standHdr.layoutHorizontally()
   standHdr.centerAlignContent()
-  addLabel(standHdr, "STAND 2026")
+  addLabel(standHdr, `STAND ${season}`)
   standHdr.addSpacer()
   // Column labels
   const colHdr = standHdr.addText("  W   L    PCT   GP")
@@ -715,13 +711,9 @@ async function buildLarge(standings, upcoming, recent, live, logos) {
 async function run() {
   try {
     // Fetch all data in parallel
-    const [standings, recent, upcoming, live, logos] = await Promise.all([
-      fetchStandings(),
-      fetchRecentGames(3),
-      fetchUpcoming(3),
-      fetchLive(),
-      loadAllLogos(),
-    ])
+    const [data, logos] = await Promise.all([fetchWidgetData(), loadAllLogos()])
+    const { standings, recent, upcoming, live } = data
+    const season = data.season ?? ""
 
     const family = config.widgetFamily ?? "large"
     let widget
@@ -729,10 +721,12 @@ async function run() {
     if (family === "small") {
       widget = await buildSmall(standings, upcoming, live, logos)
     } else if (family === "medium") {
-      widget = await buildMedium(standings, upcoming, recent, live, logos)
+      widget = await buildMedium(season, standings, upcoming, recent, live, logos)
     } else {
-      widget = await buildLarge(standings, upcoming, recent, live, logos)
+      widget = await buildLarge(season, standings, upcoming, recent, live, logos)
     }
+
+    if (data.latestVersion > WIDGET_VERSION) addUpdateNotice(widget)
 
     Script.setWidget(widget)
 
