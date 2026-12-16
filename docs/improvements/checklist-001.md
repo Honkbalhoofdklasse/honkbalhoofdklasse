@@ -62,7 +62,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
   File: `src/app/api/subscribe/route.ts:28-57`
   Fix: confirm page with POST, double opt-in email. Double opt-in done, unsubscribe is still a GET.
 
-- [ ] **Stored XSS sink in news articles**
+- [x] **Stored XSS sink in news articles**
   File: `src/app/nieuws/[slug]/page.tsx:67` (`dangerouslySetInnerHTML` on `article.content`)
   Fix: sanitize with `sanitize-html` on render.
 
