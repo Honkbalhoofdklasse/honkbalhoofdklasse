@@ -1,14 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { TEAM_NAMES } from '@/shared/teams/teams'
-import AdminGate from '@/features/admin/components/AdminGate'
+import { useEffect, useState } from 'react'
 import PhotosHeader from '@/features/admin/components/PhotosHeader'
 import PlayerRow from '@/features/admin/components/PlayerRow'
-import { STATIC_PLAYERS, type PlayerPhoto } from '@/features/admin/domain/photos'
+import { type PlayerPhoto, STATIC_PLAYERS } from '@/features/admin/domain/photos'
+import { TEAM_NAMES } from '@/shared/teams/teams'
 
 export default function PhotosScreen() {
-  const [savedPw, setSavedPw] = useState('')
   const [photos, setPhotos] = useState<PlayerPhoto[]>([])
   const [uploading, setUploading] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -17,6 +15,8 @@ export default function PhotosScreen() {
   const [allPlayers, setAllPlayers] = useState(STATIC_PLAYERS)
 
   useEffect(() => {
+    localStorage.removeItem('admin-pw')
+    loadPhotos()
     fetch('/api/all-players')
       .then((r) => r.json())
       .then((data: { name: string; teamId: string }[]) => {
@@ -29,8 +29,8 @@ export default function PhotosScreen() {
       .catch(() => {})
   }, [])
 
-  async function loadPhotos(password: string) {
-    const res = await fetch('/api/admin/photos', { headers: { 'x-admin-password': password } })
+  async function loadPhotos() {
+    const res = await fetch('/api/admin/photos')
     if (!res.ok) return
     const list: PlayerPhoto[] = await res.json()
     setPhotos(list)
@@ -92,14 +92,13 @@ export default function PhotosScreen() {
 
     const res = await fetch('/api/admin/upload-photo', {
       method: 'POST',
-      headers: { 'x-admin-password': savedPw },
       body: fd,
     })
 
     if (res.ok) {
       setSuccess(playerName)
       setTimeout(() => setSuccess(null), 2000)
-      await loadPhotos(savedPw)
+      await loadPhotos()
     } else {
       const e = await res.json()
       alert(`Upload mislukt: ${e.error}`)
@@ -111,10 +110,10 @@ export default function PhotosScreen() {
     if (!confirm(`Verwijder ${photoType} van ${playerName}?`)) return
     await fetch('/api/admin/photos', {
       method: 'DELETE',
-      headers: { 'x-admin-password': savedPw, 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ playerName, photoType }),
     })
-    await loadPhotos(savedPw)
+    await loadPhotos()
   }
 
   async function compressAll() {
@@ -130,14 +129,14 @@ export default function PhotosScreen() {
       const { playerName, photoType } = targets[i]
       await fetch('/api/admin/compress-photo', {
         method: 'POST',
-        headers: { 'x-admin-password': savedPw, 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ playerName, photoType }),
       })
       setCompressing({ done: i + 1, total: targets.length })
     }
 
     setCompressing(null)
-    await loadPhotos(savedPw)
+    await loadPhotos()
   }
 
   function updateFocal(playerName: string, focalX: number, focalY: number) {
@@ -168,77 +167,64 @@ export default function PhotosScreen() {
   })
 
   return (
-    <AdminGate
-      checkAuth={async (pw) => {
-        const res = await fetch('/api/admin/photos', { headers: { 'x-admin-password': pw } })
-        return res.ok
-      }}
-      onAuth={(pw) => {
-        setSavedPw(pw)
-        loadPhotos(pw)
-      }}
-    >
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-        <PhotosHeader
-          photos={photos}
-          allPlayers={allPlayers}
-          filter={filter}
-          setFilter={setFilter}
-          compressing={compressing}
-          compressAll={compressAll}
-        />
+    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      <PhotosHeader
+        photos={photos}
+        allPlayers={allPlayers}
+        filter={filter}
+        setFilter={setFilter}
+        compressing={compressing}
+        compressAll={compressAll}
+      />
 
-        {withPhotos.length > 0 && (
-          <section>
-            <p className="font-display font-700 text-xs uppercase tracking-widest text-[var(--accent)] mb-3">
-              Met foto&apos;s
-            </p>
-            <div className="space-y-2">
-              {withPhotos.map(({ name, teamId }) => {
-                const photo = photos.find((p) => p.player_name.toLowerCase() === name.toLowerCase())
-                return (
-                  <PlayerRow
-                    key={name}
-                    name={name}
-                    teamId={teamId}
-                    photo={photo ?? null}
-                    uploading={uploading}
-                    success={success}
-                    savedPw={savedPw}
-                    onUpload={(type, file) => upload(name, teamId, type, file)}
-                    onRemove={(type) => remove(name, type)}
-                    onPhotoUpdate={(x, y) => updateFocal(name, x, y)}
-                  />
-                )
-              })}
-            </div>
-          </section>
-        )}
-
-        {without.length > 0 && (
-          <section>
-            <p className="font-display font-700 text-xs uppercase tracking-widest text-[var(--muted)] mb-3">
-              Zonder foto&apos;s
-            </p>
-            <div className="space-y-2">
-              {without.map(({ name, teamId }) => (
+      {withPhotos.length > 0 && (
+        <section>
+          <p className="font-display font-700 text-xs uppercase tracking-widest text-[var(--accent)] mb-3">
+            Met foto&apos;s
+          </p>
+          <div className="space-y-2">
+            {withPhotos.map(({ name, teamId }) => {
+              const photo = photos.find((p) => p.player_name.toLowerCase() === name.toLowerCase())
+              return (
                 <PlayerRow
                   key={name}
                   name={name}
                   teamId={teamId}
-                  photo={null}
+                  photo={photo ?? null}
                   uploading={uploading}
                   success={success}
-                  savedPw={savedPw}
                   onUpload={(type, file) => upload(name, teamId, type, file)}
                   onRemove={(type) => remove(name, type)}
                   onPhotoUpdate={(x, y) => updateFocal(name, x, y)}
                 />
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-    </AdminGate>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {without.length > 0 && (
+        <section>
+          <p className="font-display font-700 text-xs uppercase tracking-widest text-[var(--muted)] mb-3">
+            Zonder foto&apos;s
+          </p>
+          <div className="space-y-2">
+            {without.map(({ name, teamId }) => (
+              <PlayerRow
+                key={name}
+                name={name}
+                teamId={teamId}
+                photo={null}
+                uploading={uploading}
+                success={success}
+                onUpload={(type, file) => upload(name, teamId, type, file)}
+                onRemove={(type) => remove(name, type)}
+                onPhotoUpdate={(x, y) => updateFocal(name, x, y)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   )
 }

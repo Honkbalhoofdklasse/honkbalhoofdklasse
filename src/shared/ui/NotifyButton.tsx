@@ -5,7 +5,7 @@ import { Modal } from '@/shared/ui/Modal'
 
 function SubscribeModal({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'loading' | 'done' | 'already' | 'error'>('idle')
+  const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const inputRef = useRef<HTMLInputElement>(null)
 
   async function subscribe() {
@@ -16,12 +16,7 @@ function SubscribeModal({ onClose }: { onClose: () => void }) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email }),
     })
-    if (res.ok) {
-      const d = await res.json()
-      setState(d.already ? 'already' : 'done')
-    } else {
-      setState('error')
-    }
+    setState(res.ok ? 'done' : 'error')
   }
 
   return (
@@ -58,15 +53,14 @@ function SubscribeModal({ onClose }: { onClose: () => void }) {
         </p>
       </div>
 
-      {state === 'done' || state === 'already' ? (
+      {state === 'done' ? (
         <div className="text-center py-4">
           <p className="font-display font-800 text-sm text-green-400 uppercase tracking-widest">
-            {state === 'done' ? '✓ Subscribed!' : '✓ Already subscribed'}
+            Check your inbox
           </p>
           <p className="font-display font-700 text-xs text-[var(--muted)] mt-1">
-            {state === 'done'
-              ? "You'll get an email when a game goes live or a new puzzle drops."
-              : 'This email address is already in the list.'}
+            Click the link in our email to confirm. No email? Then this address is already on the
+            list, or check your spam folder.
           </p>
         </div>
       ) : (

@@ -12,7 +12,6 @@ export default function PlayerRow({
   photo,
   uploading,
   success,
-  savedPw,
   onUpload,
   onRemove,
   onPhotoUpdate,
@@ -22,7 +21,6 @@ export default function PlayerRow({
   photo: PlayerPhoto | null
   uploading: string | null
   success: string | null
-  savedPw: string
   onUpload: (type: 'banner' | 'headshot', file: File) => void
   onRemove: (type: 'banner' | 'headshot') => void
   onPhotoUpdate: (focalX: number, focalY: number) => void
@@ -161,7 +159,6 @@ export default function PlayerRow({
           url={photo.banner_url}
           initialX={focalX}
           initialY={focalY}
-          savedPw={savedPw}
           onSaved={(x, y) => {
             onPhotoUpdate(x, y)
             setEditingFocal(false)

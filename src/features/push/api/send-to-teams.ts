@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import webpush from 'web-push'
+import { isPushServiceUrl } from '../domain/pushSubscriptionSchema'
 import type { PushPayload } from '../domain/types'
 
 function getWebPush() {
@@ -34,6 +35,7 @@ export async function sendToTeams(
   if (!subscriptions.length) return
 
   const targets = subscriptions.filter((s) => {
+    if (!isPushServiceUrl(s.endpoint)) return false
     if (!s.team_ids || s.team_ids.length === 0) return true
     return s.team_ids.some((t: string) => teamIds.includes(t))
   })

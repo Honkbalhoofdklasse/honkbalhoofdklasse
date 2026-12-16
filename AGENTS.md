@@ -37,7 +37,7 @@ Crons (`vercel.json`) only run in production. Never add a cron without `CRON_SEC
 
 ## 4. Security rules
 1. API route order: auth, validate (zod), act, respond. No exceptions.
-2. Admin routes use the Supabase session plus `admin_users`. The `x-admin-password` header is legacy and must not be extended.
+2. Admin routes start with `requireAdmin('<permission>')` (Supabase session plus `admin_users`). Admin pages are wrapped in `AdminGate`. There is no shared password.
 3. Cron routes: `if (!secret || auth !== \`Bearer ${secret}\`) return 401`.
 4. Never return `String(err)` or `error.message` to the client. Log it, return a generic message.
 5. Never render user content with `dangerouslySetInnerHTML` unless sanitized.

@@ -21,30 +21,22 @@ const RANGES = [
 ]
 
 export default function AnalyticsScreen() {
-  const [pw, setPw] = useState('')
-  const [authed, setAuthed] = useState(false)
   const [range, setRange] = useState('28d')
   const [data, setData] = useState<GscData | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const saved = localStorage.getItem('admin-pw')
-    if (saved) {
-      setPw(saved)
-      setAuthed(true)
-    }
+    localStorage.removeItem('admin-pw')
   }, [])
 
-  const fetchData = useCallback(async (password: string, r: string) => {
+  const fetchData = useCallback(async (r: string) => {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch(`/api/gsc?range=${r}`, {
-        headers: { 'x-admin-password': password },
-      })
-      if (res.status === 401) {
-        setError('Wrong password')
+      const res = await fetch(`/api/gsc?range=${r}`)
+      if (res.status === 401 || res.status === 403) {
+        setError('Geen toegang. Log opnieuw in.')
         setLoading(false)
         return
       }
@@ -57,42 +49,9 @@ export default function AnalyticsScreen() {
     setLoading(false)
   }, [])
 
-  function login(e: React.FormEvent) {
-    e.preventDefault()
-    localStorage.setItem('admin-pw', pw)
-    setAuthed(true)
-    fetchData(pw, range)
-  }
-
   useEffect(() => {
-    if (authed && pw) fetchData(pw, range)
-  }, [authed, pw, range, fetchData])
-
-  if (!authed) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#06101e]">
-        <form onSubmit={login} className="space-y-4 w-full max-w-xs px-4">
-          <h1 className="font-display font-800 italic text-3xl uppercase text-white">Analytics</h1>
-          <input
-            type="password"
-            aria-label="Password"
-            value={pw}
-            onChange={(e) => setPw(e.target.value)}
-            placeholder="Password"
-            autoFocus
-            className="w-full bg-[#0a1220] border border-[#1a2a3a] rounded-xl px-4 py-3 text-white font-display font-700 text-sm focus:outline-none focus:border-[var(--accent)]"
-          />
-          <button
-            type="submit"
-            className="w-full bg-[var(--accent-strong)] text-white font-display font-800 text-sm uppercase tracking-wider py-3 rounded-xl hover:opacity-90 transition-opacity"
-          >
-            Login
-          </button>
-          {error && <p className="text-red-400 font-display font-700 text-xs">{error}</p>}
-        </form>
-      </div>
-    )
-  }
+    fetchData(range)
+  }, [range, fetchData])
 
   const t = data?.totals
   const ctrPct = t ? (t.ctr * 100).toFixed(1) : '0'

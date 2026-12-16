@@ -3,7 +3,7 @@ import type { PartnerContact } from '../domain/partnerContactSchema'
 
 const SITE = 'https://honkbalhoofdklasse.com'
 
-export function confirmationEmailHtml(lead: PartnerContact): string {
+export function confirmationEmailHtml(): string {
   return `<!DOCTYPE html>
 <html lang="nl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,14 +28,14 @@ export function confirmationEmailHtml(lead: PartnerContact): string {
     <td style="background:#ffffff;padding:40px 40px 32px;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0">
 
       <h1 style="margin:0 0 8px;font-size:30px;font-weight:900;color:#0f172a;line-height:1.2">
-        Bedankt, ${escapeHtml(lead.name)}!
+        Bedankt voor je aanvraag
       </h1>
       <p style="margin:0 0 24px;font-size:13px;font-weight:600;color:#fe3d00;text-transform:uppercase;letter-spacing:2px">
         Partner-aanvraag ontvangen
       </p>
 
       <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:#334155">
-        We hebben de aanvraag van <strong style="color:#0f172a">${escapeHtml(lead.company)}</strong> ontvangen en nemen binnen <strong style="color:#fe3d00">2 werkdagen</strong> contact met je op voor een kennismaking.
+        We hebben je aanvraag ontvangen en nemen binnen <strong style="color:#fe3d00">2 werkdagen</strong> contact met je op voor een kennismaking.
       </p>
       <p style="margin:0 0 32px;font-size:15px;line-height:1.7;color:#64748b">
         We kijken uit naar een mogelijke samenwerking en zijn benieuwd naar jullie merk en doelen.

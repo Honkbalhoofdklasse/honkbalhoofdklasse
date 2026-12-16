@@ -1,17 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
+import { requireAdmin } from '@/features/admin/api/require-admin'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
-
-function checkAuth(req: NextRequest) {
-  return req.headers.get('x-admin-password') === process.env.ADMIN_PASSWORD
-}
 
 function storagePathFromUrl(url: string): string | null {
   const match = url.match(/\/player-photos\/(.+?)(?:\?|$)/)
   return match ? match[1] : null
 }
 
-export async function GET(req: NextRequest) {
-  if (!checkAuth(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export async function GET() {
+  const { denied } = await requireAdmin('can_photos')
+  if (denied) return denied
 
   const { data } = await supabaseAdmin
     .from('player_photos')
@@ -25,7 +23,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!checkAuth(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { denied } = await requireAdmin('can_photos')
+  if (denied) return denied
 
   const { playerName, focalX, focalY } = await req.json()
   if (!playerName || focalX == null || focalY == null) {
@@ -41,7 +40,8 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!checkAuth(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { denied } = await requireAdmin('can_photos')
+  if (denied) return denied
 
   const { playerName, photoType } = await req.json()
   if (!playerName || !photoType)

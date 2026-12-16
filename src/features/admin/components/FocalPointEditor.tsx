@@ -8,7 +8,6 @@ export default function FocalPointEditor({
   url,
   initialX,
   initialY,
-  savedPw,
   onSaved,
   onClose,
 }: {
@@ -16,7 +15,6 @@ export default function FocalPointEditor({
   url: string
   initialX: number
   initialY: number
-  savedPw: string
   onSaved: (x: number, y: number) => void
   onClose: () => void
 }) {
@@ -37,7 +35,7 @@ export default function FocalPointEditor({
     setSaving(true)
     await fetch('/api/admin/photos', {
       method: 'PATCH',
-      headers: { 'x-admin-password': savedPw, 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ playerName, focalX: focal.x, focalY: focal.y }),
     })
     onSaved(focal.x, focal.y)

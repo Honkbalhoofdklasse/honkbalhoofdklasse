@@ -26,8 +26,8 @@ async function sendEmails(lead: PartnerContact) {
     resend.emails.send({
       from: 'Honkbal Hoofdklasse <noreply@honkbalhoofdklasse.com>',
       to: lead.email,
-      subject: `Bedankt ${lead.name} — we nemen snel contact op`,
-      html: confirmationEmailHtml(lead),
+      subject: 'Bedankt, we nemen snel contact op',
+      html: confirmationEmailHtml(),
     }),
     resend.emails.send({
       from: 'Partner Form <noreply@honkbalhoofdklasse.com>',

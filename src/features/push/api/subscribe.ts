@@ -1,22 +1,40 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, type NextRequest, NextResponse } from 'next/server'
+import { sendSubscribeConfirmation } from '@/shared/email/email'
+import { clientIp, isOverLimit } from '@/shared/http/rateLimitByIp'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
+import { subscribeSchema } from '../domain/subscribeSchema'
+import { createConfirmToken } from './confirm-token'
+
+const SIGNUPS_PER_VISITOR = 5
+const VISITOR_WINDOW_MS = 10 * 60_000
+const MAILS_PER_ADDRESS = 3
+const ADDRESS_WINDOW_MS = 24 * 60 * 60_000
+
+async function mailConfirmationToNewAddress(email: string) {
+  const { data: subscriber, error } = await supabaseAdmin
+    .from('subscribers')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle()
+  if (error) throw new Error(`subscriber lookup failed: ${error.code}`)
+  if (!subscriber) await sendSubscribeConfirmation(email, createConfirmToken(email))
+}
 
 export async function POST(req: NextRequest) {
-  const { email } = await req.json()
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-  if (!email || !EMAIL_RE.test(String(email).trim())) {
-    return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
+  if (isOverLimit(`subscribe-ip:${clientIp(req)}`, SIGNUPS_PER_VISITOR, VISITOR_WINDOW_MS)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
 
-  const { error } = await supabaseAdmin
-    .from('subscribers')
-    .insert({ email: email.toLowerCase().trim() })
+  const parsed = subscribeSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
+  }
+  const { email } = parsed.data
 
-  if (error) {
-    if (error.code === '23505') {
-      return NextResponse.json({ ok: true, already: true })
-    }
-    return NextResponse.json({ error: 'Aanmelden mislukt' }, { status: 500 })
+  if (!isOverLimit(`subscribe-mail:${email}`, MAILS_PER_ADDRESS, ADDRESS_WINDOW_MS)) {
+    after(() =>
+      mailConfirmationToNewAddress(email).catch((error) => console.error('[subscribe]', error)),
+    )
   }
 
   return NextResponse.json({ ok: true })

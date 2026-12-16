@@ -1,9 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
+import { requireAdmin } from '@/features/admin/api/require-admin'
 import { fetchGscData } from '@/features/admin/api/search-console'
-
-function checkAuth(req: NextRequest) {
-  return req.headers.get('x-admin-password') === process.env.ADMIN_PASSWORD
-}
 
 const EMPTY = {
   totals: { clicks: 0, impressions: 0, ctr: 0, position: 0 },
@@ -15,9 +12,8 @@ const EMPTY = {
 }
 
 export async function GET(req: NextRequest) {
-  if (!checkAuth(req)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const { denied } = await requireAdmin('can_analytics')
+  if (denied) return denied
 
   try {
     const { searchParams } = new URL(req.url)

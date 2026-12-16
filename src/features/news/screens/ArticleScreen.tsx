@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getArticle } from '../api/articles'
 import { formatDate } from '../domain/format-date'
+import { sanitizeArticleHtml } from '../domain/sanitizeArticleHtml'
 
 export async function ArticleScreen({ params }: { params: { slug: string } }) {
   const article = await getArticle(params.slug)
@@ -53,7 +54,7 @@ export async function ArticleScreen({ params }: { params: { slug: string } }) {
           prose-h3:font-display prose-h3:font-800 prose-h3:uppercase prose-h3:text-white
           prose-strong:text-white
           prose-a:text-[var(--accent)] prose-a:no-underline hover:prose-a:underline"
-        dangerouslySetInnerHTML={{ __html: article.content }}
+        dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.content) }}
       />
 
       <div className="border-t border-[var(--border)] pt-6">
