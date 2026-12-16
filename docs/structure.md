@@ -16,7 +16,7 @@ src/features/<feature>/  One folder per feature. No imports between features.
 
 src/shared/              Used by two or more features.
   ui/                    NavBar, BoxscoreModal, PlayerStatsModal, PlayerSplits, NotifyButton, SearchModal
-  supabase/              client.ts (browser), server.ts (server), legacy.ts (anon + service role)
+  supabase/              client.ts (browser), server.ts (server), legacy.ts (publishable + secret key), keyAccess.ts (stops a build with swapped keys)
   teams/                 team ids, names, logos, team stats
   rosters/               roster data and player stat helpers
   knbsb/                 KNBSB stats scraper
@@ -36,7 +36,7 @@ supabase/migrations/     SQL migrations
 |---|---|---|
 | livescores | /livescores, /api/livescores, /api/boxscore, /api/win-probability | |
 | results | /uitslagen | |
-| standings | /stand, /api/sync | sync every 2 min |
+| standings | /stand, /api/sync, /api/widget (HonkbalWidget.js) | sync every 2 min |
 | schedule | /schema | |
 | home | / | |
 | postseason | /postseason, /holland-series, /hs2026, /api/holland-series | |
@@ -45,7 +45,7 @@ supabase/migrations/     SQL migrations
 | teams | /teams | |
 | compare | /compare, /api/compare | |
 | games | /pick-em, /pickle, /immaculate-grid, /higher-lower, /win-the-series and their APIs | |
-| news | /nieuws | |
+| news | /nieuws, /api/news (read by the new site) | |
 | push | /notificaties, /api/push/*, /api/subscribe, /api/notify-games, /api/notification-icon | live-monitor every 1 min, notify-games Thu/Fri/Sat 07:00 |
 | partners | /partner-up, /api/partner-contact | |
 | social | /social, /media, /livestream | |

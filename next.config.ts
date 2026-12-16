@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next'
 import { oldPageRedirects } from './src/shared/routing/oldPageRedirects'
+import { assertKeysNotSwapped } from './src/shared/supabase/keyAccess'
+
+assertKeysNotSwapped(process.env)
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
