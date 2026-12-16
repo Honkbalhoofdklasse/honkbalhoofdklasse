@@ -19,11 +19,11 @@ export async function middleware(request: NextRequest) {
         cookies: {
           getAll: () => request.cookies.getAll(),
           setAll: (toSet) => {
-            toSet.forEach(({ name, value, options }) => {
-              request.cookies.set(name, value)
-              response = NextResponse.next({ request })
+            for (const { name, value } of toSet) request.cookies.set(name, value)
+            response = NextResponse.next({ request })
+            for (const { name, value, options } of toSet) {
               response.cookies.set(name, value, options)
-            })
+            }
           },
         },
       },

@@ -51,7 +51,7 @@ supabase/migrations/     SQL migrations
 | social | /social, /media, /livestream | |
 | awards | /awards | |
 | offline | /offline | |
-| admin | /admin/*, /analytics, /api/admin/*, /api/gsc | |
+| admin | /admin/*, /analytics (redirect), /api/admin/*, /api/gsc | |
 | franchise | /franchise, /franchise/auth, /api/franchise/* | |
 
 ## Adding a feature
