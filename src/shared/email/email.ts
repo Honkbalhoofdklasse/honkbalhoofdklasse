@@ -15,6 +15,31 @@ function baseTemplate(content: string, unsubUrl: string) {
   `
 }
 
+export async function sendSubscribeConfirmation(email: string, token: string) {
+  if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not configured')
+  const confirmUrl = `${SITE}/api/subscribe/confirm?token=${token}`
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    from: FROM,
+    to: email,
+    subject: 'Bevestig je aanmelding bij Honkbal Hoofdklasse',
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;background:#060e1b;color:#fff;border-radius:12px;overflow:hidden">
+        <div style="background:#1e335a;padding:20px 28px">
+          <p style="margin:0;font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:.8">Honkbal Hoofdklasse</p>
+          <h1 style="margin:6px 0 0;font-size:24px">Bevestig je aanmelding</h1>
+        </div>
+        <div style="padding:28px;font-size:15px;line-height:1.6">
+          <p style="margin:0 0 20px">Klik op de knop als je mail wilt bij een nieuwe puzzel en als er een wedstrijd begint. De link werkt 48 uur.</p>
+          <a href="${confirmUrl}" style="display:inline-block;background:#b82c00;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:800">Aanmelding bevestigen</a>
+          <p style="margin:20px 0 0;color:#8ba0b8;font-size:13px">Heb je dit niet zelf aangevraagd? Dan hoef je niets te doen, je krijgt dan geen mail meer van ons.</p>
+          <p lang="en" style="margin:12px 0 0;color:#8ba0b8;font-size:13px">Click the button to confirm that you want our emails. Not you? Ignore this message.</p>
+        </div>
+      </div>
+    `,
+  })
+  if (error) throw new Error(`confirmation mail failed: ${error.name}`)
+}
+
 export async function sendLiveNotification(
   emails: { email: string; token: string }[],
   games: { homeTeamId: string; awayTeamId: string }[],

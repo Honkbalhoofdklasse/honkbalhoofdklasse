@@ -56,14 +56,18 @@ export default function PushNotifications() {
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC),
         })
       }
-      await fetch('/api/push/subscribe', {
+      const res = await fetch('/api/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ subscription: sub.toJSON(), teamIds: selectedTeams }),
       })
-      setSubscription(sub)
-      setStatus('subscribed')
-      setOpen(false)
+      if (res.ok) {
+        setSubscription(sub)
+        setStatus('subscribed')
+        setOpen(false)
+      } else {
+        await sub.unsubscribe()
+      }
     } catch {}
     setSaving(false)
   }

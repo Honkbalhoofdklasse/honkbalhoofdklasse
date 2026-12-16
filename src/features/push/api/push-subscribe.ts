@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
+import { pushEndpointSchema, pushSubscriptionSchema } from '../domain/pushSubscriptionSchema'
+
+const invalidSubscription = () =>
+  NextResponse.json({ error: 'Invalid subscription' }, { status: 400 })
 
 export async function POST(req: Request) {
-  const { subscription, teamIds } = await req.json()
-  if (!subscription?.endpoint)
-    return NextResponse.json({ error: 'Invalid subscription' }, { status: 400 })
+  const parsed = pushSubscriptionSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return invalidSubscription()
+  const { subscription, teamIds } = parsed.data
 
   const { error } = await supabaseAdmin.from('push_subscriptions').upsert(
     {
@@ -16,13 +20,16 @@ export async function POST(req: Request) {
     { onConflict: 'endpoint' },
   )
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    console.error('[push-subscribe]', error.code)
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+  }
   return NextResponse.json({ ok: true })
 }
 
 export async function DELETE(req: Request) {
-  const { endpoint } = await req.json()
-  if (!endpoint) return NextResponse.json({ error: 'Missing endpoint' }, { status: 400 })
-  await supabaseAdmin.from('push_subscriptions').delete().eq('endpoint', endpoint)
+  const parsed = pushEndpointSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return invalidSubscription()
+  await supabaseAdmin.from('push_subscriptions').delete().eq('endpoint', parsed.data.endpoint)
   return NextResponse.json({ ok: true })
 }
