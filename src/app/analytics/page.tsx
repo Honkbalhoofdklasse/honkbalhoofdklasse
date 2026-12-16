@@ -1,10 +1,5 @@
-import AdminGate from '@/features/admin/components/AdminGate'
-import AnalyticsScreen from '@/features/admin/screens/AnalyticsScreen'
+import { redirect } from 'next/navigation'
 
 export default function AnalyticsPage() {
-  return (
-    <AdminGate permission="can_analytics">
-      <AnalyticsScreen />
-    </AdminGate>
-  )
+  redirect('/admin/analytics')
 }

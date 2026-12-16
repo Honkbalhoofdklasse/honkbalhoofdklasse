@@ -18,7 +18,7 @@ export default async function AdminHomeScreen() {
       allowed: user.can_photos || user.is_super_admin,
     },
     {
-      href: '/analytics',
+      href: '/admin/analytics',
       label: 'Analytics',
       desc: 'Google Search Console',
       allowed: user.can_analytics || user.is_super_admin,

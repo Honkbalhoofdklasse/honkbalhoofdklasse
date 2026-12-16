@@ -1,22 +1,19 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/shared/supabase/server'
 
+function redirectOnSameHost(path: string) {
+  return new NextResponse(null, { status: 307, headers: { Location: path } })
+}
+
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
+  const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
-  const error = searchParams.get('error')
 
-  if (error) {
-    return NextResponse.redirect(`${origin}/admin/login?error=auth`)
-  }
-
-  if (code) {
+  if (code && !searchParams.get('error')) {
     const supabase = await createClient()
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
-    if (!exchangeError) {
-      return NextResponse.redirect(`${origin}/admin`)
-    }
+    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    if (!error) return redirectOnSameHost('/admin')
   }
 
-  return NextResponse.redirect(`${origin}/admin/login?error=auth`)
+  return redirectOnSameHost('/admin/login?error=auth')
 }
