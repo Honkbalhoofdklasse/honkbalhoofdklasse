@@ -28,30 +28,36 @@ export type GscData = {
 }
 
 export const COUNTRY_NAMES: Record<string, string> = {
-  nld: 'Netherlands',
-  deu: 'Germany',
-  bel: 'Belgium',
+  nld: 'Nederland',
+  deu: 'Duitsland',
+  bel: 'België',
   jpn: 'Japan',
-  usa: 'United States',
-  gbr: 'United Kingdom',
-  fra: 'France',
+  usa: 'Verenigde Staten',
+  gbr: 'Verenigd Koninkrijk',
+  fra: 'Frankrijk',
   abw: 'Aruba',
   ven: 'Venezuela',
-  aus: 'Australia',
+  aus: 'Australië',
   can: 'Canada',
-  esp: 'Spain',
+  esp: 'Spanje',
+  cuw: 'Curaçao',
   cur: 'Curaçao',
-  ita: 'Italy',
+  ita: 'Italië',
   tha: 'Thailand',
-  kor: 'South Korea',
+  kor: 'Zuid-Korea',
+  dom: 'Dominicaanse Republiek',
 }
 
 export const DEVICE_NAMES: Record<string, string> = {
-  MOBILE: 'Mobile',
-  DESKTOP: 'Desktop',
+  MOBILE: 'Telefoon',
+  DESKTOP: 'Computer',
   TABLET: 'Tablet',
 }
 
 export function fmtNum(n: number): string {
-  return Math.round(n).toLocaleString()
+  return Math.round(n).toLocaleString('nl-NL')
+}
+
+export function fmtDecimal(n: number): string {
+  return n.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 }

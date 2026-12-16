@@ -1,0 +1,211 @@
+.bh-actions,
+.bh-inline-form,
+.bh-photo-slot,
+.bh-stream-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.bh-inline-form .bh-input {
+  flex: 1 1 150px;
+}
+.bh-columns,
+.bh-games {
+  display: grid;
+  gap: 14px;
+}
+.bh-list > li + li {
+  box-shadow: 0 -1px var(--line);
+}
+
+.bh-club-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 24%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.bh-club-tile img {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+
+.bh-game {
+  display: grid;
+  gap: 16px;
+  align-content: space-between;
+  padding: 18px;
+}
+.bh-match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bh-match > div {
+  flex: 1;
+  margin-left: 6px;
+}
+.bh-live {
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bh-stream-link a {
+  flex: 1;
+  padding: 12px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--glow);
+}
+.bh-stream-link {
+  flex-wrap: nowrap;
+}
+
+.bh-chips {
+  display: flex;
+  gap: 8px;
+}
+.bh-chips button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+.bh-chips [aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+.bh-totals {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 22px;
+}
+.bh-totals dt {
+  font-size: 14px;
+  color: var(--steel);
+}
+.bh-totals dd {
+  margin-top: 4px;
+  font: italic 900 44px/1 var(--board);
+  color: #fff;
+}
+.bh-chart,
+.bh-bars,
+.bh-user {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 22px;
+}
+.bh-chart h2 small,
+.bh-bars h2 small {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.bh-chart ol {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 160px;
+  border-bottom: 1px solid var(--line);
+}
+.bh-chart li {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+.bh-chart i {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--orange);
+}
+.bh-chart li:hover i {
+  background: #fff;
+}
+.bh-chart p {
+  display: flex;
+  justify-content: space-between;
+}
+.bh-bars li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 40px;
+  padding-bottom: 4px;
+}
+.bh-bars li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+}
+.bh-bars i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+.bh-series {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+}
+.bh-user {
+  gap: 2px;
+}
+.bh-user-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.bh-user-head b {
+  font-size: 18px;
+}
+.bh-user-head .bh-link {
+  margin-top: -9px;
+}
+.bh-user-club {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 14px;
+  color: var(--steel);
+}
+.bh-user-club select {
+  font-size: 16px;
+}
+
+@media (min-width: 821px) {
+  .bh-columns,
+  .bh-games {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bh-totals {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

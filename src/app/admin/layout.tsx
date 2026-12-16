@@ -1,9 +1,22 @@
-import { getAdminUser } from '@/features/admin/api/admin-user'
+import type { Metadata } from 'next'
+import { Barlow_Condensed } from 'next/font/google'
+import '@/features/admin/styles/base.css'
+import '@/features/admin/styles/photos.css'
+import '@/features/admin/styles/shell.css'
+import '@/features/admin/styles/screens.css'
 
-export type { AdminUser } from '@/features/admin/api/admin-user'
+const board = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: '900',
+  style: 'italic',
+  variable: '--font-board',
+})
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+export const metadata: Metadata = {
+  title: 'Beheer',
+  robots: { index: false, follow: false },
 }
 
-export { getAdminUser }
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <div className={board.variable}>{children}</div>
+}

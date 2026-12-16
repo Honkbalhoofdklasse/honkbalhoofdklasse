@@ -3,7 +3,7 @@ import AnalyticsScreen from '@/features/admin/screens/AnalyticsScreen'
 
 export default function AdminAnalyticsPage() {
   return (
-    <AdminGate permission="can_analytics">
+    <AdminGate section="analytics">
       <AnalyticsScreen />
     </AdminGate>
   )

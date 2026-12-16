@@ -3,7 +3,7 @@ import PhotosScreen from '@/features/admin/screens/PhotosScreen'
 
 export default function AdminPhotosPage() {
   return (
-    <AdminGate permission="can_photos">
+    <AdminGate section="photos">
       <PhotosScreen />
     </AdminGate>
   )
