@@ -13,10 +13,7 @@ export default function SignOutButton() {
   }
 
   return (
-    <button
-      onClick={signOut}
-      className="w-full font-display font-700 text-xs uppercase tracking-wider text-[var(--muted)] hover:text-white border border-[#1a2a3a] hover:border-white/20 px-6 py-3 rounded-xl transition-colors"
-    >
+    <button type="button" onClick={signOut} className="bh-out bh-glass">
       Uitloggen
     </button>
   )

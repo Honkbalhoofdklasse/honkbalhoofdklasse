@@ -1,0 +1,233 @@
+.bh-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: clamp(320px, 54vh, 520px);
+  overflow: hidden;
+}
+.bh-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 30%);
+}
+.bh-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(15 26 46 / 0.4),
+    rgb(15 26 46 / 0.1) 30%,
+    rgb(15 26 46 / 0.62) 66%,
+    var(--ground) 97%
+  );
+}
+
+.bh-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px var(--pad);
+}
+.bh-logo img {
+  width: 84px;
+  height: auto;
+  filter: drop-shadow(0 4px 12px rgb(7 13 24 / 0.5));
+}
+.bh-glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--edge);
+}
+.bh-nav {
+  order: 3;
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bh-nav::-webkit-scrollbar {
+  display: none;
+}
+.bh-nav a {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.bh-nav a:hover {
+  background: var(--fill);
+}
+.bh-nav a[aria-current] {
+  background: #fff;
+  color: var(--ink);
+}
+.bh-out {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+
+.bh-main {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(70px, 15vh, 150px) var(--pad) 90px;
+}
+.bh-head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 4px;
+  text-shadow: 0 1px 14px rgb(7 13 24 / 0.7);
+}
+.bh-head p {
+  font-size: 18px;
+}
+.bh-head p,
+.bh-card > span {
+  text-wrap: pretty;
+}
+
+.bh-cards {
+  display: grid;
+  gap: 14px;
+}
+.bh-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.bh-card img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 30%);
+  transition: transform 0.5s;
+}
+.bh-card:hover img {
+  transform: scale(1.03);
+}
+.bh-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 25%, rgb(7 13 24 / 0.82));
+}
+.bh-card > span {
+  display: grid;
+  gap: 4px;
+  padding: 20px 22px;
+}
+.bh-card strong {
+  font: italic 900 36px/1 var(--board);
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.bh-door {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 44dvh 24px max(28px, env(safe-area-inset-bottom));
+}
+.bh-door .bh-stage {
+  height: max(74dvh, 520px);
+}
+.bh-door-panel {
+  display: grid;
+  gap: 12px;
+  width: min(420px, 100%);
+}
+.bh-door-panel .bh-button {
+  min-height: 56px;
+  margin-top: 10px;
+  border-radius: 28px;
+  font-size: 17px;
+}
+.bh-door-panel .bh-logo {
+  margin: 0 0 12px -6px;
+}
+.bh-door-panel .bh-logo img {
+  width: 136px;
+}
+
+@media (min-width: 821px) {
+  .bh {
+    --pad: 32px;
+  }
+  .bh-bar {
+    flex-wrap: nowrap;
+  }
+  .bh-nav {
+    order: 0;
+    width: auto;
+    margin-inline: auto;
+  }
+  .bh-nav + .bh-out {
+    margin-left: 0;
+  }
+  .bh-cards {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .bh-card {
+    grid-column: span 2;
+    min-height: 250px;
+  }
+  .bh-card:nth-child(-n + 2) {
+    grid-column: span 3;
+    min-height: 310px;
+  }
+  .bh-door {
+    align-content: center;
+    justify-items: end;
+    padding: 40px max(40px, 9vw);
+  }
+  .bh-door .bh-stage {
+    position: fixed;
+    height: 100%;
+  }
+  .bh-door .bh-stage::after {
+    background: linear-gradient(90deg, transparent 30%, rgb(15 26 46 / 0.5));
+  }
+  .bh-door-panel {
+    padding: 36px 34px 30px;
+    border-radius: 38px;
+    background: rgb(15 26 46 / 0.58);
+    -webkit-backdrop-filter: blur(50px) saturate(190%);
+    backdrop-filter: blur(50px) saturate(190%);
+    box-shadow: var(--edge);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bh-glass,
+  .bh-door-panel {
+    background: var(--chip);
+  }
+}

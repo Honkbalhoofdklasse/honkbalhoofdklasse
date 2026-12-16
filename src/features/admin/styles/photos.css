@@ -1,0 +1,161 @@
+.bh-clubs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.bh-clubs button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 14px;
+  min-height: 146px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  text-align: left;
+  font-size: 14px;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.25s;
+}
+.bh-clubs button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(255 255 255 / 0.12), transparent 40%, rgb(7 13 24 / 0.72));
+}
+.bh-clubs button:active {
+  transform: scale(0.97);
+}
+.bh-clubs button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--ground),
+    0 0 0 6px #fff;
+}
+.bh-clubs img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.bh-clubs b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.bh-player {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 16px 18px;
+}
+.bh-portrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.bh-player-name b,
+.bh-player-name small,
+.bh-match b,
+.bh-match small,
+.bh-user-head b,
+.bh-user-head small,
+.bh-series b,
+.bh-series small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.bh-photo-slot {
+  grid-column: 1 / -1;
+}
+.bh-banner {
+  width: 120px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.bh-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bh-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgb(7 13 24 / 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.bh-dialog {
+  display: grid;
+  gap: 14px;
+  width: min(620px, 100%);
+  padding: 24px;
+  border-radius: 30px;
+  background: var(--side);
+  box-shadow: var(--edge);
+}
+.bh-focal {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.bh-focal img {
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+  pointer-events: none;
+}
+.bh-focal span {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgb(254 61 0 / 0.5);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.bh-focal-result {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+@media (min-width: 821px) {
+  .bh-clubs {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .bh-clubs button {
+    min-height: 190px;
+  }
+  .bh-player {
+    grid-template-columns: 56px minmax(150px, 1fr) auto auto;
+  }
+  .bh-photo-slot {
+    grid-column: auto;
+  }
+  .bh-photo-slot:last-child {
+    justify-content: flex-end;
+  }
+}
+
+.bh-results {
+  scroll-margin-top: 16px;
+}
