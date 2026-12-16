@@ -1,4 +1,3 @@
-import PredictionWidget from '@/features/schedule/components/PredictionWidget'
 import { TEAM_NAMES, TEAM_SHORT } from '@/shared/teams/teams'
 import type { Game, StandingsEntry } from '@/features/schedule/api/getSchedule'
 import { TeamLogo } from '@/shared/ui/TeamLogo'
@@ -13,7 +12,7 @@ export function GameCard({
 }) {
   return (
     <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-      <div className="px-4 pt-3 pb-1">
+      <div className="px-4 py-3">
         <div className="flex items-center justify-between mb-3">
           <p className="font-display font-800 text-sm uppercase text-white leading-none">
             {formatGameDate(game.game_date, WEEKDAY_DAY_MONTH)}
@@ -75,14 +74,6 @@ export function GameCard({
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="px-4 pb-3">
-        <PredictionWidget
-          gameId={game.id}
-          homeTeamId={game.home_team_id}
-          awayTeamId={game.away_team_id}
-        />
       </div>
     </div>
   )

@@ -55,7 +55,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
 
 - [ ] **RLS unverified for all tables except franchise_saves**
   Verify: in Supabase dashboard, Authentication > Policies. Tables: predictions, subscribers, push_subscriptions, admin_users, pickem_picks, streams, news_articles.
-  Note: `src/components/PredictionWidget.tsx:56` writes `predictions` with the anon key from the browser. Repo is public, anon key is in `public/HonkbalWidget.js:12`.
+  Note: repo is public, anon key is in `public/HonkbalWidget.js:12`. `PredictionWidget` is removed, so the browser no longer writes `predictions`.
   Fix: export policies into `supabase/migrations/` so they are versioned.
 
 - [ ] **Unsubscribe is a state-changing GET, subscribe has no double opt-in**
@@ -67,7 +67,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
   Fix: sanitize with `sanitize-html` on render.
 
 - [ ] **supabaseAdmin falls back to the anon key and is imported by client components**
-  File: `src/lib/supabase.ts:9-10`; importers `src/app/uitslagen/page.tsx`, `src/components/PredictionWidget.tsx`
+  File: `src/lib/supabase.ts:9-10`; importer `src/app/uitslagen/page.tsx`
   Fix: split into `supabase-browser.ts` and `supabase-admin.ts` with `import 'server-only'`, throw if the key is missing. Throwing is done, the split is not.
 
 - [ ] **Small items**: validate `gameId` as `/^\d+$/` in `win-probability` and `knbsb-scraper.ts:82`; stop returning `String(err)` in `sync`, `career-stats`, `gsc`; allowlist keys in `admin/api/users/route.ts:58`; pin `images.remotePatterns` to your Supabase host; check magic bytes in `upload-photo`.
