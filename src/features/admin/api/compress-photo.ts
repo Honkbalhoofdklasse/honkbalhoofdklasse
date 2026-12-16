@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/shared/supabase/legacy'
+import { type NextRequest, NextResponse } from 'next/server'
 import sharp from 'sharp'
+import { requireAdmin } from '@/features/admin/api/require-admin'
+import { supabaseAdmin } from '@/shared/supabase/legacy'
 
 const TARGET_BYTES = 500 * 1024
 
@@ -20,9 +21,8 @@ async function compress(buffer: Buffer, isHeadshot: boolean): Promise<Buffer> {
 }
 
 export async function POST(req: NextRequest) {
-  if (req.headers.get('x-admin-password') !== process.env.ADMIN_PASSWORD) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const { denied } = await requireAdmin('can_photos')
+  if (denied) return denied
 
   const { playerName, photoType } = (await req.json()) as {
     playerName: string

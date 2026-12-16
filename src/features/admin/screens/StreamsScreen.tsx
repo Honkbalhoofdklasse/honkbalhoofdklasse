@@ -50,24 +50,32 @@ export default function StreamsScreen() {
     const scheduled_at = game.game_date + 'T' + (game.game_time ?? '12:00:00')
     const existing = streamForGame(game.id)
 
-    if (existing) {
-      await fetch('/api/admin/streams', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: existing.id, stream_url: url, platform: detectPlatform(url) }),
-      })
-    } else {
-      await fetch('/api/admin/streams', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title,
-          stream_url: url,
-          platform: detectPlatform(url),
-          game_id: game.id,
-          scheduled_at,
-        }),
-      })
+    const request: RequestInit = existing
+      ? {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: existing.id, stream_url: url, platform: detectPlatform(url) }),
+        }
+      : {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title,
+            stream_url: url,
+            platform: detectPlatform(url),
+            game_id: game.id,
+            scheduled_at,
+          }),
+        }
+    const res = await fetch('/api/admin/streams', request)
+    setSaving(null)
+    if (!res.ok) {
+      flash(
+        res.status === 400
+          ? 'Niet opgeslagen. Gebruik een volledige link met https://'
+          : 'Niet opgeslagen. Log opnieuw in.',
+      )
+      return
     }
 
     setUrls((p) => {
@@ -77,16 +85,15 @@ export default function StreamsScreen() {
     })
     flash('Opgeslagen')
     load()
-    setSaving(null)
   }
 
   async function remove(streamId: number) {
-    await fetch('/api/admin/streams', {
+    const res = await fetch('/api/admin/streams', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: streamId }),
     })
-    flash('Verwijderd')
+    flash(res.ok ? 'Verwijderd' : 'Niet verwijderd')
     load()
   }
 

@@ -33,17 +33,17 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
 
 ## P1 security (1 day)
 
-- [ ] **Shared admin password in localStorage, no rate limit**
+- [x] **Shared admin password in localStorage, no rate limit**
   Files: `src/app/api/admin/photos/route.ts:5`, `upload-photo/route.ts:32`, `compress-photo/route.ts:20`, `src/app/api/gsc/route.ts:5`, `streams/route.ts:7`, `src/components/AdminGate.tsx:95`, `src/app/analytics/page.tsx:218`
   Verify: `grep -rn "x-admin-password\|admin-pw" src | wc -l` (expect 15+).
   Fix: move these routes to the Supabase session + `admin_users` check used by `import-series`; delete the password path.
 
-- [ ] **Push subscribe accepts any endpoint URL (blind SSRF) and anyone can unsubscribe anyone**
+- [x] **Push subscribe accepts any endpoint URL (blind SSRF) and anyone can unsubscribe anyone**
   File: `src/app/api/push/subscribe/route.ts:5-25`
   Verify: `grep -n "https\|allow" src/app/api/push/subscribe/route.ts` returns nothing.
   Fix: require https and allowlist push hosts (fcm.googleapis.com, push.apple.com, mozilla, notify.windows.com).
 
-- [ ] **Streams PATCH mass assignment, no ownership check**
+- [x] **Streams PATCH mass assignment, no ownership check**
   File: `src/app/api/admin/streams/route.ts:81-83`
   Verify: `grep -n "...patch" src/app/api/admin/streams/route.ts`
   Fix: allowlist columns, scope PATCH and DELETE by `stream_team`, require `https://` for `stream_url`.
@@ -60,7 +60,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
 
 - [ ] **Unsubscribe is a state-changing GET, subscribe has no double opt-in**
   File: `src/app/api/subscribe/route.ts:28-57`
-  Fix: confirm page with POST, double opt-in email.
+  Fix: confirm page with POST, double opt-in email. Double opt-in done, unsubscribe is still a GET.
 
 - [ ] **Stored XSS sink in news articles**
   File: `src/app/nieuws/[slug]/page.tsx:67` (`dangerouslySetInnerHTML` on `article.content`)
@@ -68,7 +68,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
 
 - [ ] **supabaseAdmin falls back to the anon key and is imported by client components**
   File: `src/lib/supabase.ts:9-10`; importers `src/app/uitslagen/page.tsx`, `src/components/PredictionWidget.tsx`
-  Fix: split into `supabase-browser.ts` and `supabase-admin.ts` with `import 'server-only'`, throw if the key is missing.
+  Fix: split into `supabase-browser.ts` and `supabase-admin.ts` with `import 'server-only'`, throw if the key is missing. Throwing is done, the split is not.
 
 - [ ] **Small items**: validate `gameId` as `/^\d+$/` in `win-probability` and `knbsb-scraper.ts:82`; stop returning `String(err)` in `sync`, `career-stats`, `gsc`; allowlist keys in `admin/api/users/route.ts:58`; pin `images.remotePatterns` to your Supabase host; check magic bytes in `upload-photo`.
 
@@ -145,7 +145,7 @@ Production Lighthouse baseline (2026-10-07): `/` 85/84/100/100, `/stand` 90/95/1
 - [ ] **`Game` type defined 11x**. Verify: `grep -rn "type Game = {" src | wc -l`.
 - [ ] **IP-to-outs math in 3 places with different integer semantics** (`import-series/route.ts:77`, `leaders/page.tsx:45`, `leaders/month/route.ts:6`). This is a latent bug.
 - [ ] **God files over 300 lines** (17). Worst: `LeadersTabs.tsx` 591, `admin/photos/page.tsx` 550, `pickle/page.tsx` 549, `live-monitor/route.ts` single 312-line GET.
-- [ ] **Two admin auth systems** (Supabase session vs header password). Keep one.
+- [x] **Two admin auth systems** (Supabase session vs header password). Keep one.
 - [ ] **Minified-style one-line code** in `src/app/franchise/auth/route.ts`, `api/franchise/**`, `lib/franchise/*`. Run Biome format.
 - [ ] **Move to feature folders** `src/features/<name>/{api,components,domain,hooks}`. Do one feature per PR, livescores first.
 - [ ] **Dutch and English mixed in routes** (`/uitslagen`, `/stand` vs `/leaders`). Decide once, add redirects if renaming.
