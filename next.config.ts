@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { oldPageRedirects } from './src/shared/routing/oldPageRedirects'
 import { assertKeysNotSwapped } from './src/shared/supabase/keyAccess'
 
 assertKeysNotSwapped(process.env)
@@ -15,6 +16,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [{ hostname: 'res.cloudinary.com' }, { hostname: '*.supabase.co' }],
+  },
+  async redirects() {
+    return oldPageRedirects()
   },
   async headers() {
     return [
