@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { oldPageRedirects } from './src/shared/routing/oldPageRedirects'
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -12,6 +13,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [{ hostname: 'res.cloudinary.com' }, { hostname: '*.supabase.co' }],
+  },
+  async redirects() {
+    return oldPageRedirects()
   },
   async headers() {
     return [
