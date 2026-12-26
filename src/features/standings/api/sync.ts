@@ -3,16 +3,19 @@ import { loadCronGames } from '@/shared/cron/loadCronGames'
 import { shouldRunCron } from '@/shared/cron/shouldRunCron'
 import { sendLiveNotification } from '@/shared/email/email'
 import { requireCronSecret } from '@/shared/http/requireCronSecret'
+import { seasonOf } from '@/shared/season/season'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { IOC_TO_TEAM } from '@/shared/teams/teams'
-import { standingsChanged, type StandingRecord } from '../domain/standingsChanged'
+import { isImportRound } from '../domain/scheduleImport'
+import { type StandingRecord, standingsChanged } from '../domain/standingsChanged'
 import {
   BASE_URL,
-  COMPETITION,
+  competitionOf,
   gameStatus,
-  scheduledStartUtcMs,
   type SteGame,
+  scheduledStartUtcMs,
 } from '../domain/sync'
+import { importSchedule } from './importSchedule'
 
 const LIVE_NOTIFY_TOLERANCE_MS = 5 * 60_000
 const STREAM_GO_LIVE_LEAD_MS = 15 * 60_000
@@ -106,11 +109,14 @@ async function applyGameUpdates(gameUpdates: GamePatch[]): Promise<number> {
   return gameErrors
 }
 
-async function applyStandings(teamBest: Record<string, StandingRecord>): Promise<number> {
+async function applyStandings(
+  teamBest: Record<string, StandingRecord>,
+  season: number,
+): Promise<number> {
   const { data: currentRows } = await supabaseAdmin
     .from('standings')
     .select('team_id, wins, losses, ties, games_played, games_behind')
-    .eq('season', 2026)
+    .eq('season', season)
   const currentByTeam = new Map((currentRows ?? []).map((row) => [row.team_id, row]))
 
   const changed = Object.entries(teamBest).filter(([teamId, next]) =>
@@ -126,7 +132,7 @@ async function applyStandings(teamBest: Record<string, StandingRecord>): Promise
           updated_at: new Date().toISOString(),
         })
         .eq('team_id', teamId)
-        .eq('season', 2026),
+        .eq('season', season),
     ),
   )
   return results.filter((r) => r.status === 'fulfilled' && !r.value.error).length
@@ -184,11 +190,13 @@ export async function GET(req: Request) {
   if (unauthorized) return unauthorized
 
   try {
+    const season = seasonOf(Date.now())
+    const imported = isImportRound(Date.now()) ? await importSchedule(season) : undefined
     if (!shouldRunCron(await loadCronGames())) {
-      return NextResponse.json({ ok: true, skipped: true })
+      return NextResponse.json({ ok: true, skipped: true, imported })
     }
 
-    const res = await fetch(`${BASE_URL}/fetchschedule.php?competition=${COMPETITION}`, {
+    const res = await fetch(`${BASE_URL}/fetchschedule.php?competition=${competitionOf(season)}`, {
       cache: 'no-store',
     })
     if (!res.ok) throw new Error(`Schedule fetch failed: ${res.status}`)
@@ -201,14 +209,14 @@ export async function GET(req: Request) {
       .select(
         'id, external_id, status, home_score, away_score, live_notified, home_team_id, away_team_id, game_date, game_time',
       )
-      .eq('season', 2026)
+      .eq('season', season)
     if (sbErr) throw sbErr
     const dbGames = (sbGames ?? []) as DbGame[]
 
     const { gameUpdates, newlyLive, newFinals } = diffGames(steGames, dbGames)
     const [gameErrors, standingsUpdated, streamsToggled, notificationsSent] = await Promise.all([
       applyGameUpdates(gameUpdates),
-      applyStandings(bestStandings(steGames)),
+      applyStandings(bestStandings(steGames), season),
       toggleStreams(dbGames, gameUpdates),
       notifyNewlyLive(newlyLive),
     ])

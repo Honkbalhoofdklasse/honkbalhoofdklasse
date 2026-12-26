@@ -1,7 +1,7 @@
 export { scheduledStartUtcMs } from '@/shared/dates/amsterdamStart'
 
 export const BASE_URL = 'https://boxscore.stenwessel.nl/api'
-export const COMPETITION = 'hb2026'
+export const competitionOf = (season: number) => `hb${season}`
 
 export type SteGame = {
   id: number

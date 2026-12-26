@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { latestSeasonWithGames } from '@/shared/season/season'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { isNicknameAllowed } from '../domain/nicknameFilter'
 
@@ -7,7 +8,7 @@ export async function GET(req: NextRequest) {
   const { data: games } = await supabaseAdmin
     .from('games')
     .select('id, home_team_id, away_team_id, home_score, away_score, status')
-    .eq('season', 2026)
+    .eq('season', await latestSeasonWithGames())
     .eq('status', 'final')
 
   const finalGames = games ?? []
