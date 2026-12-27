@@ -7,8 +7,9 @@ import { seasonOf } from '@/shared/season/season'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { IOC_TO_TEAM } from '@/shared/teams/teams'
 import { isImportRound } from '../domain/scheduleImport'
-import { type StandingRecord, standingsChanged } from '../domain/standingsChanged'
+import type { StandingRecord } from '../domain/standingsChanged'
 import { gameStatus, type SteGame, scheduledStartUtcMs } from '../domain/sync'
+import { applyStandings } from './applyStandings'
 import { importSchedule } from './importSchedule'
 import { loadSchedule } from './loadSchedule'
 
@@ -102,35 +103,6 @@ async function applyGameUpdates(gameUpdates: GamePatch[]): Promise<number> {
     }
   })
   return gameErrors
-}
-
-async function applyStandings(
-  teamBest: Record<string, StandingRecord>,
-  season: number,
-): Promise<number> {
-  const { data: currentRows } = await supabaseAdmin
-    .from('standings')
-    .select('team_id, wins, losses, ties, games_played, games_behind')
-    .eq('season', season)
-  const currentByTeam = new Map((currentRows ?? []).map((row) => [row.team_id, row]))
-
-  const changed = Object.entries(teamBest).filter(([teamId, next]) =>
-    standingsChanged(currentByTeam.get(teamId), next),
-  )
-  const results = await Promise.allSettled(
-    changed.map(([teamId, s]) =>
-      supabaseAdmin
-        .from('standings')
-        .update({
-          ...s,
-          win_pct: s.games_played > 0 ? s.wins / s.games_played : 0,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('team_id', teamId)
-        .eq('season', season),
-    ),
-  )
-  return results.filter((r) => r.status === 'fulfilled' && !r.value.error).length
 }
 
 async function toggleStreams(sbGames: DbGame[], gameUpdates: GamePatch[]): Promise<number> {
