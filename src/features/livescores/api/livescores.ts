@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
+import { fetchGameBoxscore, fetchSchedule } from '@/shared/knbsb/scraper'
+import { seasonOf } from '@/shared/season/season'
 import { supabase } from '@/shared/supabase/legacy'
-import { fetchSchedule, fetchGameBoxscore } from '@/shared/knbsb/scraper'
 
 function mapTeam(label: string): string | null {
   const l = (label ?? '').toLowerCase()
@@ -58,7 +59,8 @@ export async function GET() {
   try {
     const today = new Date().toISOString().split('T')[0]
 
-    const schedData = await fetchSchedule()
+    const season = seasonOf(Date.now())
+    const schedData = await fetchSchedule(season)
     const allGames = schedData.games ?? []
 
     const liveGameIds = allGames
@@ -69,7 +71,7 @@ export async function GET() {
     await Promise.all(
       liveGameIds.map(async ({ id }) => {
         try {
-          const bs = await fetchGameBoxscore(id)
+          const bs = await fetchGameBoxscore(id, season)
           liveBoxscores[id] = bs
         } catch {}
       }),

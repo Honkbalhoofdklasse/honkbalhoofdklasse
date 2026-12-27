@@ -8,14 +8,9 @@ import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { IOC_TO_TEAM } from '@/shared/teams/teams'
 import { isImportRound } from '../domain/scheduleImport'
 import { type StandingRecord, standingsChanged } from '../domain/standingsChanged'
-import {
-  BASE_URL,
-  competitionOf,
-  gameStatus,
-  type SteGame,
-  scheduledStartUtcMs,
-} from '../domain/sync'
+import { gameStatus, type SteGame, scheduledStartUtcMs } from '../domain/sync'
 import { importSchedule } from './importSchedule'
+import { loadSchedule } from './loadSchedule'
 
 const LIVE_NOTIFY_TOLERANCE_MS = 5 * 60_000
 const STREAM_GO_LIVE_LEAD_MS = 15 * 60_000
@@ -196,12 +191,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ ok: true, skipped: true, imported })
     }
 
-    const res = await fetch(`${BASE_URL}/fetchschedule.php?competition=${competitionOf(season)}`, {
-      cache: 'no-store',
-    })
-    if (!res.ok) throw new Error(`Schedule fetch failed: ${res.status}`)
-    const json = await res.json()
-    const steGames: SteGame[] = json?.games ?? []
+    const { source, games: steGames } = await loadSchedule(season)
     if (!steGames.length) throw new Error('No games returned from schedule')
 
     const { data: sbGames, error: sbErr } = await supabaseAdmin
@@ -223,6 +213,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       ok: true,
+      source,
       gamesChecked: steGames.length,
       gamesUpdated: gameUpdates.length,
       gameErrors,
