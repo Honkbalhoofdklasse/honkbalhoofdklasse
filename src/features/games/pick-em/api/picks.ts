@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { scheduledStartUtcMs } from '@/shared/dates/amsterdamStart'
+import { latestSeasonWithGames } from '@/shared/season/season'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { isNicknameAllowed, NICKNAME_NOT_ALLOWED } from '../domain/nicknameFilter'
 import { pickSchema } from '../domain/pickSchema'
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
   const { data: games, error } = await supabaseAdmin
     .from('games')
     .select('id, game_date, game_time, home_team_id, away_team_id, status, home_score, away_score')
-    .eq('season', 2026)
+    .eq('season', await latestSeasonWithGames())
     .order('game_date', { ascending: true })
     .order('game_time', { ascending: true })
 
