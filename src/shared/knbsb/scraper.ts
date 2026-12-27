@@ -1,5 +1,6 @@
 const WBSC = 'https://stats.knbsbstats.nl'
-const SLUG = '2026-lucky-day-hoofdklasse'
+const FIRST_SEASON = 2026
+const slugOf = (season: number) => `${season}-lucky-day-hoofdklasse`
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
 
 function decodeEntities(s: string): string {
@@ -72,14 +73,19 @@ export interface StenwesselBoxScore {
   [key: string]: unknown
 }
 
-export async function fetchSchedule(): Promise<{ games: StenwesselGame[] }> {
-  const page = await fetchPage(`/en/events/${SLUG}/schedule-and-results`)
+export async function fetchSchedule(season = FIRST_SEASON): Promise<{ games: StenwesselGame[] }> {
+  const page = await fetchPage(`/en/events/${slugOf(season)}/schedule-and-results`)
   const games = page.props?.games || []
   return { games }
 }
 
-export async function fetchGameBoxscore(gameId: string | number): Promise<StenwesselBoxScore> {
-  const page = await fetchPage(`/en/events/${SLUG}/schedule-and-results/box-score/${gameId}`)
+export async function fetchGameBoxscore(
+  gameId: string | number,
+  season = FIRST_SEASON,
+): Promise<StenwesselBoxScore> {
+  const page = await fetchPage(
+    `/en/events/${slugOf(season)}/schedule-and-results/box-score/${gameId}`,
+  )
   const orig = page.props?.viewData?.original
 
   if (!orig || !orig.gameData || !orig.boxScore) {
