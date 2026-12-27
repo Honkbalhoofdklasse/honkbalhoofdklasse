@@ -3,6 +3,27 @@ import { latestSeasonWithGames } from '@/shared/season/season'
 import { supabaseAdmin } from '@/shared/supabase/legacy'
 import { isNicknameAllowed } from '../domain/nicknameFilter'
 
+const PAGE_SIZE = 1000
+
+type Pick = { user_token: string; nickname: string; game_id: number; picked_team_id: string }
+
+// Supabase returns at most 1000 rows per request
+async function loadPicks(gameIds: number[]): Promise<Pick[]> {
+  const picks: Pick[] = []
+  for (;;) {
+    const { data, error } = await supabaseAdmin
+      .from('pickem_picks')
+      .select('user_token, nickname, game_id, picked_team_id')
+      .in('game_id', gameIds)
+      .order('user_token')
+      .order('game_id')
+      .range(picks.length, picks.length + PAGE_SIZE - 1)
+    if (error) throw error
+    picks.push(...data)
+    if (data.length < PAGE_SIZE) return picks
+  }
+}
+
 export async function GET(req: NextRequest) {
   const viewerToken = req.nextUrl.searchParams.get('token')
   const { data: games } = await supabaseAdmin
@@ -23,12 +44,13 @@ export async function GET(req: NextRequest) {
   const finalIds = finalGames.map((g) => g.id)
   if (!finalIds.length) return NextResponse.json([])
 
-  const { data: picks } = await supabaseAdmin
-    .from('pickem_picks')
-    .select('user_token, nickname, game_id, picked_team_id')
-    .in('game_id', finalIds)
-
-  if (!picks?.length) return NextResponse.json([])
+  let picks: Pick[]
+  try {
+    picks = await loadPicks(finalIds)
+  } catch (error) {
+    console.error('[pick-em]', error)
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+  }
 
   const userMap = new Map<string, { nickname: string; correct: number; total: number }>()
   for (const pick of picks) {

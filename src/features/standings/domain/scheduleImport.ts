@@ -1,4 +1,4 @@
-import { IOC_TO_TEAM, TEAM_LOGOS, TEAM_NAMES, TEAM_SHORT } from '@/shared/teams/teams'
+import { IOC_TO_TEAM } from '@/shared/teams/teams'
 import type { SteGame } from './sync'
 
 export type KnownGame = {
@@ -31,12 +31,6 @@ function toRow(game: SteGame, season: number) {
     game_time: time,
     home_team_id: home,
     away_team_id: away,
-    home_team_name: TEAM_NAMES[home],
-    away_team_name: TEAM_NAMES[away],
-    home_short: TEAM_SHORT[home],
-    away_short: TEAM_SHORT[away],
-    home_logo: TEAM_LOGOS[home],
-    away_logo: TEAM_LOGOS[away],
     venue: game.location,
     status: 'scheduled',
   }
