@@ -38,9 +38,8 @@ describe('applyStandings', () => {
 
   it('adds the rows of a new season', async () => {
     expect(await applyStandings({ hcaw: record }, 2027)).toBe(1)
-    expect(db.inserts).toMatchObject([
-      { team_id: 'hcaw', team_name: 'HCAW', season: 2027, wins: 1, win_pct: 1 },
-    ])
+    expect(db.inserts).toMatchObject([{ team_id: 'hcaw', season: 2027, wins: 1, win_pct: 1 }])
+    expect(db.inserts[0]).not.toHaveProperty('team_name')
     expect(db.updates).toEqual([])
   })
   it('updates a row that exists and leaves an equal one alone', async () => {

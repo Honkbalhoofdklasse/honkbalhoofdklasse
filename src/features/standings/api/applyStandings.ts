@@ -1,14 +1,9 @@
 import { supabaseAdmin } from '@/shared/supabase/legacy'
-import { TEAM_COLORS, TEAM_LOGOS, TEAM_NAMES, TEAM_SHORT } from '@/shared/teams/teams'
 import { type StandingRecord, standingsChanged } from '../domain/standingsChanged'
 
 const newRowOf = (teamId: string, season: number) => ({
   team_id: teamId,
   season,
-  team_name: TEAM_NAMES[teamId],
-  short_name: TEAM_SHORT[teamId],
-  logo_url: TEAM_LOGOS[teamId],
-  primary_color: TEAM_COLORS[teamId],
   runs_scored: 0,
   runs_allowed: 0,
 })
