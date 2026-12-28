@@ -2,8 +2,8 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabase } from '@/shared/supabase/legacy'
 
-const SUMMARY = 'title, slug, excerpt, cover_image_url, author, published_at'
-const FULL = `${SUMMARY}, content`
+const SUMMARY = 'title, slug, excerpt, cover_image_url, author, published_at, title_en, excerpt_en'
+const FULL = `${SUMMARY}, content, content_en`
 const LATEST = 40
 const CACHE = { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' }
 

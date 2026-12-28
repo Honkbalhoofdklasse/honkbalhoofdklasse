@@ -26,14 +26,16 @@ it('lists the latest articles without their content', async () => {
   const res = await list()
   expect(await res.json()).toEqual([article])
   expect(res.headers.get('Cache-Control')).toContain('s-maxage=60')
-  expect(requested().get('select')).toBe('title,slug,excerpt,cover_image_url,author,published_at')
+  expect(requested().get('select')).toBe(
+    'title,slug,excerpt,cover_image_url,author,published_at,title_en,excerpt_en',
+  )
   expect(requested().get('order')).toBe('published_at.desc')
   expect(requested().get('limit')).toBe('40')
 })
 
 it('lists every article with its content on request', async () => {
   await list('?include=content')
-  expect(requested().get('select')).toContain('content')
+  expect(requested().get('select')).toContain('content,content_en')
   expect(requested().get('limit')).toBeNull()
 })
 
